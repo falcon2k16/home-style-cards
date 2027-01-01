@@ -108,9 +108,24 @@ pills:
                   target: { entity_id: climate.living_room }, data: { hvac_mode: heat } }
 ```
 
+Status chips that follow states: pills as wide as their label, wrapping onto more rows, each shown only while it
+matters and with its label worked out in the browser:
+
+```yaml
+type: custom:home-style-pills
+layout: wrap
+pill_fill: var(--card-background-color)
+pills:
+  - icon: mdi:lightbulb
+    icon_color: "#ffcc06"
+    visible: "num('sensor.lights_on', 0) > 0"
+    text: "num('sensor.lights_on', 0) + ' lights on'"
+    tap_action: { action: navigate, navigation_path: /dashboard/lights }
+```
+
 Other options: `font_size`, `gap` (px between pills), `pill_padding`, `fill` and `ink` (an active pill's
-background and its text and icon colour); per pill `visible` (an expression), `space_before` (px) and
-`icon_color`.
+background and its text and icon colour), `pill_fill` (the background of pills that are not active); per pill
+`visible` and `text` (expressions), `space_before` (px) and `icon_color`.
 
 ### home-style-now-playing
 

@@ -14,7 +14,7 @@
 // Cards: home-style-group, home-style-volume, home-style-heading, home-style-pills, home-style-now-playing,
 // home-style-tile, home-style-text, home-style-picture.
 
-const VERSION = "0.3.2";
+const VERSION = "0.3.3";
 console.info(`%c HOME-STYLE-CARDS %c ${VERSION} `, "color: #fff; background: #007aff; font-weight: 600",
   "color: #007aff; background: #fff");
 
@@ -348,23 +348,26 @@ const FADE_L = "linear-gradient(90deg, transparent, #000 15%)";
 //             color: "var(--orange-color)",         this pill's fill while active (default: fill)
 //             icon_color,                          this pill's icon colour while not active
 //             visible: "expression",               hidden while false
+//             text: "expression",                  the label worked out from states (instead of label)
 //             space_before: 8,                     extra px before this pill
 //             rename: { when, then } }],
 //   layout: "row" (one stretched row) | "pairs" (two per row; the last pill takes a full row, a lone
 //           pill before it sits centred at half width) | "scroll" (one row you swipe; it fades at the
-//           edges where there is more), gap_before_last: 12 (extra px above the last row in pairs),
+//           edges where there is more) | "wrap" (pills as wide as their label, wrapping onto more rows,
+//           like status chips), gap_before_last: 12 (extra px above the last row in pairs),
 //   compact: true,              only the active pill shows its label; the others are icon pills of
 //                               icon_width px (default: size + 8)
 //   size: 36 | 44, gap: 8, font_size: "10.8px", pill_padding: "0 8px", padding: "0 12px 12px",
 //   icon_color: "var(--secondary-text-color)"     (icons of pills that are not active),
-//   fill: "var(--primary-color)", ink: "#fff"     (an active pill's background, and its icon and label) }
+//   fill: "var(--primary-color)", ink: "#fff"     (an active pill's background, and its icon and label),
+//   pill_fill: "var(--card-background-color)"    (the background of pills that are not active; default grey) }
 class HomeStylePills extends HomeStyleBase {
   static css = `
     :host { display: block; }
     .root { display: flex; flex-wrap: wrap; gap: var(--gap); justify-content: center; box-sizing: border-box; }
     .pill { display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; box-sizing: border-box;
             height: var(--pill-h); border-radius: calc(var(--pill-h) / 2); padding: var(--pill-pad);
-            background: var(--home-style-fill, rgba(120, 120, 128, 0.12)); color: var(--primary-text-color);
+            background: var(--pill-fill, var(--home-style-fill, rgba(120, 120, 128, 0.12))); color: var(--primary-text-color);
             font-size: var(--pill-font); font-weight: 600; cursor: pointer; user-select: none;
             -webkit-tap-highlight-color: transparent; }
     .pill[hidden] { display: none; }
@@ -382,6 +385,8 @@ class HomeStylePills extends HomeStyleBase {
               animation: hs-edges linear both; animation-timeline: scroll(self inline); }
     .scroll::-webkit-scrollbar { display: none; }
     .scroll .pill { flex: 0 0 auto; }
+    .wrap { justify-content: flex-start; }
+    .wrap .pill { flex: 0 1 auto; }
     .compact .pill:not(.on) { flex: 0 0 var(--icon-w); padding: 0; }
     .compact .pill:not(.on) span { display: none; }
     .compact.row .pill.on { flex: 1 1 auto; }
@@ -402,13 +407,15 @@ class HomeStylePills extends HomeStyleBase {
     s.setProperty("--icon-w", `${c.icon_width ?? h + 8}px`);
     s.setProperty("--fill", c.fill ?? "var(--primary-color)");
     s.setProperty("--ink", c.ink ?? "#fff");
+    if (c.pill_fill) s.setProperty("--pill-fill", c.pill_fill); else s.removeProperty("--pill-fill");
     s.padding = c.padding ?? "0 12px 12px";
-    const layout = ["pairs", "scroll"].includes(c.layout) ? c.layout : "row";
+    const layout = ["pairs", "scroll", "wrap"].includes(c.layout) ? c.layout : "row";
     this.$.className = `root ${layout}${c.compact ? " compact" : ""}`;
     this._pills = (c.pills || []).map((p) => ({
       p,
       active: typeof p.active === "string" ? compileExpr(p.active, "home-style-pills") : null,
       visible: compileExpr(p.visible, "home-style-pills"),
+      text: compileExpr(p.text, "home-style-pills"),
     }));
     this.$.replaceChildren(...this._pills.map(({ p }) => {
       const el = document.createElement("div");
@@ -428,10 +435,11 @@ class HomeStylePills extends HomeStyleBase {
       catch (err) { console.warn(`home-style-pills: ${err.message}`); return null; }
     };
     [...this.$.children].forEach((el, i) => {
-      const { p, active, visible } = this._pills[i];
+      const { p, active, visible, text } = this._pills[i];
       el.classList.toggle("on", !!(active ? run(active) : holds(hass, p.active)));
       el.hidden = visible ? !run(visible) : false;
-      el.querySelector("span").textContent = pickName(hass, p.label ?? "", p.rename);
+      el.querySelector("span").textContent = text && !el.hidden ? String(run(text) ?? "")
+        : pickName(hass, p.label ?? "", p.rename);
     });
   }
 }

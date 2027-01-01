@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.3 (2027-01-01)
+
+- `home-style-pills`: per pill `text`, an expression for the label (such as "3 lights on" or "Washer · done 14:30"),
+  worked out in the browser; `layout: wrap`, pills as wide as their label that wrap onto more rows, for status
+  chips; `pill_fill`, the background of pills that are not active.
+
 ## 0.3.2 (2026-11-11)
 
 - `home-style-volume`: the thin line takes touches in a 32 px band (12 px above and below it), so the volume is
