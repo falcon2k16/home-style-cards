@@ -14,7 +14,7 @@
 // Cards: home-style-group, home-style-volume, home-style-heading, home-style-pills, home-style-now-playing,
 // home-style-tile, home-style-text, home-style-picture.
 
-const VERSION = "0.3.3";
+const VERSION = "0.3.4";
 console.info(`%c HOME-STYLE-CARDS %c ${VERSION} `, "color: #fff; background: #007aff; font-weight: 600",
   "color: #007aff; background: #fff");
 
@@ -55,9 +55,10 @@ function runAction(el, hass, action, entity) {
 // Tap, long press (500 ms) and double tap on one element, like HA's own cards: tap_action, hold_action,
 // double_tap_action. A finger that moves (a scroll) cancels; taps on buttons inside are left to the buttons.
 // Double tap only waits for a second tap when a double_tap_action is set, so a plain tap stays instant.
-function bindActions(card, el, defaultTap = { action: "more-info" }) {
+// cfgOf: where the actions live (the card's config by default; one pill's config for a pill).
+function bindActions(card, el, defaultTap = { action: "more-info" }, cfgOf = () => card._config) {
   let timer = null, held = false, start = null, last = 0, single = null;
-  const cfg = () => card._config;
+  const cfg = cfgOf;
   const run = (key, fallback) => runAction(card, card._hass, cfg()[key] ?? fallback, cfg().entity);
   const onButton = (ev) => ev.composedPath().some((n) => n.tagName === "BUTTON" || n.tagName === "HA-CONTROL-SLIDER");
   // No text selection or callout menu under a long press on touch screens.
@@ -343,7 +344,7 @@ const FADE_L = "linear-gradient(90deg, transparent, #000 15%)";
 // Labelled capsule buttons (actions, favourites, choices): bold, grey fill; a selected pill fills with its
 // colour (blue by default) and turns its icon and label white.
 // { type: custom:home-style-pills,
-//   pills: [{ label, icon, tap_action,
+//   pills: [{ label, icon, tap_action, hold_action, double_tap_action,
 //             active: <when> | "expression",       a condition object or an expression (see home-style-tile)
 //             color: "var(--orange-color)",         this pill's fill while active (default: fill)
 //             icon_color,                          this pill's icon colour while not active
@@ -424,7 +425,9 @@ class HomeStylePills extends HomeStyleBase {
       if (p.color) el.style.setProperty("--on-fill", p.color);
       if (p.icon_color) el.style.setProperty("--icon", p.icon_color);
       if (p.space_before) el.style.marginLeft = `${p.space_before}px`;
-      el.onclick = () => runAction(this, this._hass, p.tap_action);
+      // A pill with a long press or double tap gets the full gesture handling; a plain pill stays a click.
+      if (p.hold_action || p.double_tap_action) bindActions(this, el, { action: "none" }, () => p);
+      else el.onclick = () => runAction(this, this._hass, p.tap_action);
       return el;
     }));
   }

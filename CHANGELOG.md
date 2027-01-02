@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.4 (2027-01-02)
+
+- `home-style-pills`: per pill `hold_action` and `double_tap_action` (long press 500 ms, as on the other cards), for
+  example a long press on a choice that opens a sheet with more options. Pills without them still act on a click.
+
 ## 0.3.3 (2027-01-01)
 
 - `home-style-pills`: per pill `text`, an expression for the label (such as "3 lights on" or "Washer · done 14:30"),

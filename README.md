@@ -264,7 +264,8 @@ JavaScript, run whenever a state the expression read changes (and every 30 s whe
 
 `navigate` (a `#hash` opens a Bubble Card pop-up), `perform-action`, `toggle`, `more-info` and `none`,
 with an optional `confirmation`. `home-style-now-playing` also takes `hold_action` (long press) and
-`double_tap_action`; a moving finger (a scroll) never counts as a tap, and the play buttons keep their own taps.
+`double_tap_action`; a moving finger (a scroll) never counts as a tap, and the play buttons keep their own taps. Each pill of
+`home-style-pills` takes its own `hold_action` and `double_tap_action` too (0.3.4).
 
 ## Compatibility
 
